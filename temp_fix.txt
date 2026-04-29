@@ -1,0 +1,19 @@
+﻿// استبدل دالة fetchData في ManufacturingApp بهذه النسخة
+const fetchData = async () => {
+  try {
+    const [r, p, w] = await Promise.all([
+      fetch('/api/raw-materials').then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch('/api/products').then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch('/api/work-orders').then(r => r.ok ? r.json() : []).catch(() => [])
+    ])
+    setRawMaterials(Array.isArray(r) ? r : [])
+    setProducts(Array.isArray(p) ? p : [])
+    setWorkOrders(Array.isArray(w) ? w : [])
+  } catch(e) { 
+    console.error('Fetch error:', e)
+    setRawMaterials([])
+    setProducts([])
+    setWorkOrders([])
+  }
+  setLoading(false)
+}

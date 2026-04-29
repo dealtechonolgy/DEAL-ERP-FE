@@ -1,0 +1,19 @@
+﻿CREATE TABLE IF NOT EXISTS workers (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  role TEXT,
+  salary REAL DEFAULT 0,
+  phone TEXT,
+  project_id INTEGER,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE TABLE IF NOT EXISTS materials (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  unit TEXT DEFAULT 'طن',
+  price REAL DEFAULT 0,
+  current_stock TEXT DEFAULT '{"main":0}',
+  min_stock REAL DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);

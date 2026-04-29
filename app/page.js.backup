@@ -1,0 +1,599 @@
+﻿// frontend/app/page.js
+// DEAL ERP - النظام المتكامل (مقاولات - تصنيع)
+// النسخة الكاملة النهائية - جميع القوائم والوظائف
+
+'use client'
+
+import { useState, useEffect } from 'react'
+
+// استيراد المكونات المشتركة
+import { Button } from '../components/common/Button'
+import { Card } from '../components/common/Card'
+import { Modal } from '../components/common/Modal'
+import { Input } from '../components/common/Input'
+import { Select } from '../components/common/Select'
+import { StatCard } from '../components/common/StatCard'
+import { AIAssistant } from '../components/common/AIAssistant'
+
+// استيراد مكونات نظام المقاولات
+import { ProjectsList } from '../components/construction/ProjectsList'
+import { WorkersList } from '../components/construction/WorkersList'
+import { EquipmentList } from '../components/construction/EquipmentList'
+import { MaterialsList as ConstructionMaterialsList } from '../components/construction/MaterialsList'
+import { ExpensesList } from '../components/construction/ExpensesList'
+import { SuppliersList } from '../components/construction/SuppliersList'
+import { PurchaseOrdersList } from '../components/construction/PurchaseOrdersList'
+import { MaterialRequestsList } from '../components/construction/MaterialRequestsList'
+import { TransfersList } from '../components/construction/TransfersList'
+import { FinancialReports } from '../components/construction/FinancialReports'
+import { ActivityLogs } from '../components/construction/ActivityLogs'
+
+// استيراد مكونات نظام التصنيع
+import { RawMaterialsList } from '../components/manufacturing/RawMaterialsList'
+import { ProductsList as ManufacturingProductsList } from '../components/manufacturing/ProductsList'
+import { ProductionStepsList } from '../components/manufacturing/ProductionStepsList'
+import { WorkOrdersList } from '../components/manufacturing/WorkOrdersList'
+import { ManufacturingFinancialReports } from '../components/manufacturing/ManufacturingFinancialReports'
+
+// ============================================
+// MAIN APP
+// ============================================
+export default function DealERP() {
+  const [darkMode, setDarkMode] = useState(false)
+  const [selectedSystem, setSelectedSystem] = useState(null)
+  const [isLoggedIn, setIsLoggedIn] = useState(false)
+  const [currentUser, setCurrentUser] = useState(null)
+  const [loginData, setLoginData] = useState({ email: '', password: '' })
+  const [error, setError] = useState('')
+
+  const users = [
+    { id: 1, name: 'أحمد محمد', email: 'ahmed@construction.com', password: '123456', system: 'construction', role: 'admin' },
+    { id: 2, name: 'محمد علي', email: 'mohamed@manufacturing.com', password: '123456', system: 'manufacturing', role: 'admin' }
+  ]
+
+  useEffect(() => {
+    if (darkMode) {
+      document.body.style.backgroundColor = '#0a0a0a'
+      document.body.classList.add('dark-mode')
+    } else {
+      document.body.style.backgroundColor = '#f5f7fa'
+      document.body.classList.remove('dark-mode')
+    }
+  }, [darkMode])
+
+  if (!selectedSystem) {
+    return <HomePage darkMode={darkMode} setDarkMode={setDarkMode} setSelectedSystem={setSelectedSystem} />
+  }
+
+  if (!isLoggedIn) {
+    return <LoginScreen darkMode={darkMode} selectedSystem={selectedSystem} loginData={loginData} setLoginData={setLoginData} error={error} setError={setError} users={users} setIsLoggedIn={setIsLoggedIn} setCurrentUser={setCurrentUser} setSelectedSystem={setSelectedSystem} />
+  }
+
+  if (selectedSystem === 'construction') {
+    return <ConstructionSystem darkMode={darkMode} onLogout={() => { setIsLoggedIn(false); setSelectedSystem(null); setCurrentUser(null) }} currentUser={currentUser} />
+  }
+
+  if (selectedSystem === 'manufacturing') {
+    return <ManufacturingSystem darkMode={darkMode} onLogout={() => { setIsLoggedIn(false); setSelectedSystem(null); setCurrentUser(null) }} />
+  }
+
+  return null
+}
+
+// ============================================
+// HOME PAGE
+// ============================================
+function HomePage({ darkMode, setDarkMode, setSelectedSystem }) {
+  const systems = [
+    { id: 'construction', name: 'المقاولات', icon: '🏗️', description: 'إدارة المشاريع - المصروفات - المخازن - العمال والمعدات - التقارير المالية', color: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', textColor: '#667eea' },
+    { id: 'manufacturing', name: 'التصنيع', icon: '🏭', description: 'إدارة المواد الخام - أوامر التصنيع - BOM - العمالة - مراحل الإنتاج - حساب التكاليف', color: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', textColor: '#f093fb' }
+  ]
+
+  return (
+    <div style={{
+      minHeight: '100vh',
+      background: darkMode ? 'linear-gradient(135deg, #0f0c29 0%, #302b63 50%, #24243e 100%)' : 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+      position: 'relative',
+      overflow: 'hidden'
+    }}>
+      <div style={{
+        position: 'absolute', top: 0, left: 0, right: 0, bottom: 0,
+        background: 'radial-gradient(circle at 20% 50%, rgba(255,255,255,0.1) 0%, transparent 50%)',
+        pointerEvents: 'none'
+      }} />
+
+      <div style={{ position: 'relative', zIndex: 2, maxWidth: '1200px', margin: '0 auto', padding: '60px 24px' }}>
+        
+        <div style={{ textAlign: 'center', marginBottom: '80px' }}>
+          <div style={{
+            width: '120px', height: '120px', margin: '0 auto 30px',
+            background: 'rgba(255,255,255,0.15)', borderRadius: '60px',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+            backdropFilter: 'blur(10px)', border: '2px solid rgba(255,255,255,0.3)',
+            animation: 'float 3s ease-in-out infinite'
+          }}>
+            <span style={{ fontSize: '60px' }}>🏢</span>
+          </div>
+          
+          <h1 style={{
+            fontSize: 'clamp(50px, 10vw, 90px)', fontWeight: '800',
+            background: 'linear-gradient(135deg, #fff 0%, #e0d4ff 100%)',
+            WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent',
+            marginBottom: '16px', letterSpacing: '-2px'
+          }}>DEALERP</h1>
+          
+          <p style={{
+            fontSize: 'clamp(18px, 4vw, 28px)', color: 'rgba(255,255,255,0.9)',
+            marginBottom: '40px', fontWeight: '500', letterSpacing: '2px'
+          }}>bring future today</p>
+          
+          <p style={{
+            fontSize: '18px', color: 'rgba(255,255,255,0.8)', maxWidth: '600px',
+            margin: '0 auto 40px', lineHeight: '1.8'
+          }}>نظام المؤسسات المتكامل لإدارة المقاولات والتصنيع</p>
+          
+          <button onClick={() => setDarkMode(!darkMode)} style={{
+            background: 'rgba(255,255,255,0.2)', border: '2px solid rgba(255,255,255,0.3)',
+            padding: '12px 28px', borderRadius: '50px', color: 'white', fontWeight: 'bold',
+            cursor: 'pointer', transition: 'all 0.3s ease', marginBottom: '60px'
+          }}
+          onMouseEnter={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.3)'; e.currentTarget.style.transform = 'scale(1.05)' }}
+          onMouseLeave={(e) => { e.currentTarget.style.background = 'rgba(255,255,255,0.2)'; e.currentTarget.style.transform = 'scale(1)' }}>
+            {darkMode ? '☀️ الوضع الساطع' : '🌙 الوضع الداكن'}
+          </button>
+        </div>
+
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '40px' }}>
+          {systems.map((sys, idx) => (
+            <div key={sys.id} onClick={() => setSelectedSystem(sys.id)} style={{
+              background: darkMode ? 'rgba(30, 30, 50, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+              backdropFilter: 'blur(10px)', borderRadius: '32px',
+              transition: 'all 0.4s cubic-bezier(0.4, 0, 0.2, 1)',
+              cursor: 'pointer', overflow: 'hidden',
+              animation: `fadeInUp 0.6s ease-out ${idx * 0.2}s forwards`,
+              opacity: 0, transform: 'translateY(30px)'
+            }}
+            onMouseEnter={(e) => { e.currentTarget.style.transform = 'translateY(-12px) scale(1.02)'; e.currentTarget.style.boxShadow = '0 30px 50px rgba(0,0,0,0.3)' }}
+            onMouseLeave={(e) => { e.currentTarget.style.transform = 'translateY(0) scale(1)'; e.currentTarget.style.boxShadow = 'none' }}>
+              <div style={{ background: sys.color, padding: '40px', textAlign: 'center' }}>
+                <div style={{ fontSize: '70px', marginBottom: '16px' }}>{sys.icon}</div>
+                <h2 style={{ fontSize: '28px', fontWeight: 'bold', color: 'white' }}>نظام {sys.name}</h2>
+              </div>
+              <div style={{ padding: '32px' }}>
+                <p style={{ lineHeight: '1.8', color: darkMode ? '#ccc' : '#333', marginBottom: '24px' }}>{sys.description}</p>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <span style={{ color: sys.textColor, fontWeight: 'bold' }}>ابدأ الآن →</span>
+                  <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: sys.color, display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '20px' }}>→</div>
+                </div>
+              </div>
+            </div>
+          ))}
+          
+          <div style={{
+            background: darkMode ? 'rgba(30, 30, 50, 0.95)' : 'rgba(255, 255, 255, 0.95)',
+            backdropFilter: 'blur(10px)', borderRadius: '32px', overflow: 'hidden', opacity: 0.8
+          }}>
+            <div style={{ background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', padding: '40px', textAlign: 'center' }}>
+              <div style={{ fontSize: '70px', marginBottom: '16px' }}>🏪</div>
+              <h2 style={{ fontSize: '28px', fontWeight: 'bold', color: 'white' }}>النظام التجاري</h2>
+              <span style={{ background: 'rgba(255,255,255,0.3)', padding: '4px 12px', borderRadius: '20px', fontSize: '12px', display: 'inline-block', marginTop: '8px' }}>قريباً</span>
+            </div>
+            <div style={{ padding: '32px' }}>
+              <p style={{ lineHeight: '1.8', color: darkMode ? '#ccc' : '#333', marginBottom: '24px' }}>إدارة المبيعات والفواتير والعملاء والمخزون - قيد التطوير</p>
+              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <span style={{ color: '#10b981', fontWeight: 'bold' }}>قريباً →</span>
+                <div style={{ width: '40px', height: '40px', borderRadius: '50%', background: 'linear-gradient(135deg, #10b981 0%, #059669 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: 'white', fontSize: '20px', opacity: 0.5 }}>→</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div style={{ textAlign: 'center', marginTop: '80px', paddingTop: '40px', borderTop: '1px solid rgba(255,255,255,0.1)' }}>
+          <p style={{ color: 'rgba(255,255,255,0.6)', fontSize: '14px' }}>© 2024 DEALERP - bring future today</p>
+        </div>
+      </div>
+
+      <style>{`
+        @keyframes float { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-20px); } }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+      `}</style>
+    </div>
+  )
+}
+
+// ============================================
+// LOGIN SCREEN
+// ============================================
+function LoginScreen({ darkMode, selectedSystem, loginData, setLoginData, error, setError, users, setIsLoggedIn, setCurrentUser, setSelectedSystem }) {
+  const systemColors = {
+    construction: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+    manufacturing: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)'
+  }
+  
+  const systemIcons = { construction: '🏗️', manufacturing: '🏭' }
+  const systemNames = { construction: 'المقاولات', manufacturing: 'التصنيع' }
+
+  return (
+    <div style={{
+      minHeight: '100vh',
+      background: systemColors[selectedSystem],
+      display: 'flex',
+      alignItems: 'center',
+      justifyContent: 'center',
+      padding: '20px'
+    }}>
+      <div style={{
+        background: darkMode ? 'rgba(30, 30, 50, 0.98)' : 'rgba(255, 255, 255, 0.98)',
+        borderRadius: '48px',
+        padding: '48px',
+        width: '100%',
+        maxWidth: '480px',
+        boxShadow: '0 50px 70px rgba(0,0,0,0.3)',
+        animation: 'slideUp 0.5s ease-out'
+      }}>
+        <div style={{ textAlign: 'center', marginBottom: '32px' }}>
+          <div style={{ fontSize: '60px', marginBottom: '16px' }}>{systemIcons[selectedSystem]}</div>
+          <h2 style={{ fontSize: '28px', fontWeight: 'bold', color: darkMode ? 'white' : '#1e293b' }}>نظام {systemNames[selectedSystem]}</h2>
+          <p style={{ color: '#64748b', marginTop: '8px' }}>مرحباً بك، يرجى تسجيل الدخول</p>
+        </div>
+        
+        {error && <div style={{ background: '#fee2e2', borderRight: '4px solid #ef4444', padding: '12px 16px', borderRadius: '16px', color: '#dc2626', marginBottom: '20px' }}>{error}</div>}
+        
+        <input type="email" placeholder="البريد الإلكتروني" value={loginData.email} onChange={(e) => setLoginData({...loginData, email: e.target.value})} style={{
+          width: '100%',
+          padding: '16px 20px',
+          border: `2px solid ${darkMode ? '#4a4a6a' : '#e2e8f0'}`,
+          borderRadius: '24px',
+          fontSize: '16px',
+          background: darkMode ? '#2d2d4a' : '#f8fafc',
+          color: darkMode ? 'white' : 'black',
+          marginBottom: '16px'
+        }} />
+        
+        <input type="password" placeholder="كلمة المرور" value={loginData.password} onChange={(e) => setLoginData({...loginData, password: e.target.value})} style={{
+          width: '100%',
+          padding: '16px 20px',
+          border: `2px solid ${darkMode ? '#4a4a6a' : '#e2e8f0'}`,
+          borderRadius: '24px',
+          fontSize: '16px',
+          background: darkMode ? '#2d2d4a' : '#f8fafc',
+          color: darkMode ? 'white' : 'black',
+          marginBottom: '24px'
+        }} />
+        
+        <button onClick={() => {
+          const user = users.find(u => u.email === loginData.email && u.password === loginData.password && u.system === selectedSystem)
+          if (user) { setCurrentUser(user); setIsLoggedIn(true); setError('') }
+          else { setError('بيانات الدخول غير صحيحة') }
+        }} style={{
+          width: '100%',
+          padding: '16px',
+          background: systemColors[selectedSystem],
+          border: 'none',
+          borderRadius: '32px',
+          color: 'white',
+          fontSize: '18px',
+          fontWeight: 'bold',
+          cursor: 'pointer'
+        }}>تسجيل الدخول</button>
+        
+        <div style={{ marginTop: '24px', padding: '12px', background: 'rgba(0,0,0,0.05)', borderRadius: '16px', textAlign: 'center', fontSize: '12px' }}>
+          <span style={{ color: '#64748b' }}>بيانات تجريبية: </span>
+          <span style={{ fontWeight: 'bold' }}>{selectedSystem === 'construction' ? 'ahmed@construction.com / 123456' : 'mohamed@manufacturing.com / 123456'}</span>
+        </div>
+        
+        <button onClick={() => setSelectedSystem(null)} style={{ textAlign: 'center', marginTop: '16px', background: 'none', border: 'none', color: '#64748b', cursor: 'pointer', width: '100%' }}>← العودة للرئيسية</button>
+      </div>
+      <style>{`
+        @keyframes slideUp { from { opacity: 0; transform: translateY(50px); } to { opacity: 1; transform: translateY(0); } }
+      `}</style>
+    </div>
+  )
+}
+
+// ============================================
+// CONSTRUCTION SYSTEM
+// ============================================
+function ConstructionSystem({ darkMode, onLogout, currentUser }) {
+  const [activeTab, setActiveTab] = useState('dashboard')
+  const [loading, setLoading] = useState(true)
+  
+  // State
+  const [projects, setProjects] = useState([])
+  const [workers, setWorkers] = useState([])
+  const [equipment, setEquipment] = useState([])
+  const [materials, setMaterials] = useState([])
+  const [suppliers, setSuppliers] = useState([])
+  const [purchaseOrders, setPurchaseOrders] = useState([])
+  const [materialRequests, setMaterialRequests] = useState([])
+  const [transfers, setTransfers] = useState([])
+  const [materialExpenses, setMaterialExpenses] = useState([])
+  const [laborExpenses, setLaborExpenses] = useState([])
+  const [equipmentExpenses, setEquipmentExpenses] = useState([])
+  const [activityLog, setActivityLog] = useState([])
+
+  // Fetch Functions
+  const fetchProjects = async () => {
+    try { const res = await fetch('/api/projects'); const data = await res.json(); setProjects(Array.isArray(data) ? data : []); } catch (err) { setProjects([]); }
+  }
+  const fetchWorkers = async () => {
+    try { const res = await fetch('/api/workers'); const data = await res.json(); setWorkers(Array.isArray(data) ? data : []); } catch (err) { setWorkers([]); }
+  }
+  const fetchEquipment = async () => {
+    try { const res = await fetch('/api/equipment'); const data = await res.json(); setEquipment(Array.isArray(data) ? data : []); } catch (err) { setEquipment([]); }
+  }
+  const fetchMaterials = async () => {
+    try { const res = await fetch('/api/materials'); const data = await res.json(); setMaterials(Array.isArray(data) ? data : []); } catch (err) { setMaterials([]); }
+  }
+  const fetchSuppliers = async () => {
+    try { const res = await fetch('/api/suppliers'); const data = await res.json(); setSuppliers(Array.isArray(data) ? data : []); } catch (err) { setSuppliers([]); }
+  }
+  const fetchPurchaseOrders = async () => {
+    try { const res = await fetch('/api/purchase-orders'); const data = await res.json(); setPurchaseOrders(Array.isArray(data) ? data : []); } catch (err) { setPurchaseOrders([]); }
+  }
+  const fetchMaterialRequests = async () => {
+    try { const res = await fetch('/api/material-requests'); const data = await res.json(); setMaterialRequests(Array.isArray(data) ? data : []); } catch (err) { setMaterialRequests([]); }
+  }
+  const fetchTransfers = async () => {
+    try { const res = await fetch('/api/transfers'); const data = await res.json(); setTransfers(Array.isArray(data) ? data : []); } catch (err) { setTransfers([]); }
+  }
+  const fetchExpenses = async () => {
+    try { const res = await fetch('/api/expenses'); const data = await res.json(); setMaterialExpenses(Array.isArray(data.materialExpenses) ? data.materialExpenses : []); setLaborExpenses(Array.isArray(data.laborExpenses) ? data.laborExpenses : []); setEquipmentExpenses(Array.isArray(data.equipmentExpenses) ? data.equipmentExpenses : []); } catch (err) {}
+  }
+  const fetchLogs = async () => {
+    try { const res = await fetch('/api/activity-logs'); const data = await res.json(); setActivityLog(Array.isArray(data) ? data : []); } catch (err) { setActivityLog([]); }
+  }
+
+  useEffect(() => {
+    Promise.all([fetchProjects(), fetchWorkers(), fetchEquipment(), fetchMaterials(), fetchSuppliers(), fetchPurchaseOrders(), fetchMaterialRequests(), fetchTransfers(), fetchExpenses(), fetchLogs()]).finally(() => setLoading(false));
+  }, [])
+
+  // Add functions
+  const addProject = async (project) => { const res = await fetch('/api/projects', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(project) }); if (res.ok) fetchProjects(); }
+  const addWorker = async (worker) => { const res = await fetch('/api/workers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(worker) }); if (res.ok) fetchWorkers(); }
+  const deleteWorker = async (id) => { await fetch(`/api/workers?id=${id}`, { method: 'DELETE' }); fetchWorkers(); }
+  const addEquipment = async (item) => { const res = await fetch('/api/equipment', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(item) }); if (res.ok) fetchEquipment(); }
+  const deleteEquipment = async (id) => { await fetch(`/api/equipment?id=${id}`, { method: 'DELETE' }); fetchEquipment(); }
+  const addMaterial = async (material) => { const res = await fetch('/api/materials', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(material) }); if (res.ok) fetchMaterials(); }
+  const addSupplier = async (supplier) => { const res = await fetch('/api/suppliers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(supplier) }); if (res.ok) fetchSuppliers(); }
+  const deleteSupplier = async (id) => { await fetch(`/api/suppliers?id=${id}`, { method: 'DELETE' }); fetchSuppliers(); }
+
+  // Stats
+  const totalBudget = projects.reduce((s, p) => s + (p.budget || 0), 0)
+  const totalSpent = projects.reduce((s, p) => s + (p.spent || 0), 0)
+  const totalRevenue = projects.reduce((s, p) => s + (p.revenue || 0), 0)
+  const totalMaterialCost = materialExpenses.reduce((s, e) => s + (e.total || 0), 0)
+  const totalLaborCost = laborExpenses.reduce((s, e) => s + (e.total || 0), 0)
+  const totalEquipmentCost = equipmentExpenses.reduce((s, e) => s + (e.total || 0), 0)
+  const netProfit = totalRevenue - (totalMaterialCost + totalLaborCost + totalEquipmentCost)
+  const avgProgress = projects.length ? Math.round(projects.reduce((s, p) => s + (p.progress || 0), 0) / projects.length) : 0
+
+  if (loading) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>جاري التحميل...</div>
+
+  return (
+    <div style={{ minHeight: '100vh', background: darkMode ? '#0a0a0a' : '#f5f7fa' }}>
+      <div style={{ background: darkMode ? '#1a1a2e' : 'white', boxShadow: '0 4px 20px rgba(0,0,0,0.1)', position: 'sticky', top: 0, zIndex: 100 }}>
+        <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '45px', height: '45px', borderRadius: '16px', background: 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🏗️</div>
+            <div><h1 style={{ fontSize: '20px', fontWeight: 'bold' }}>نظام إدارة المقاولات</h1><p style={{ fontSize: '12px', color: '#666' }}>مرحباً {currentUser?.name}</p></div>
+          </div>
+          <button onClick={onLogout} style={{ background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)', color: 'white', border: 'none', padding: '8px 20px', borderRadius: '40px', cursor: 'pointer' }}>🚪 خروج</button>
+        </div>
+        <div style={{ borderTop: '1px solid #e2e8f0', padding: '12px 24px', overflowX: 'auto' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {['dashboard', 'projects', 'expenses', 'workers', 'equipment', 'materials', 'suppliers', 'purchases', 'requests', 'transfers', 'reports', 'logs', 'ai'].map(tab => (
+              <button key={tab} onClick={() => setActiveTab(tab)} style={{
+                padding: '10px 20px', borderRadius: '40px', cursor: 'pointer', fontWeight: '500',
+                background: activeTab === tab ? (darkMode ? '#2d2d4a' : '#667eea') : 'transparent',
+                color: activeTab === tab ? 'white' : (darkMode ? '#aaa' : '#666')
+              }}>
+                {tab === 'dashboard' && '📊 الرئيسية'}
+                {tab === 'projects' && '📋 المشاريع'}
+                {tab === 'expenses' && '💰 المصروفات'}
+                {tab === 'workers' && '👷 العمال'}
+                {tab === 'equipment' && '🚜 المعدات'}
+                {tab === 'materials' && '📦 المواد'}
+                {tab === 'suppliers' && '🏭 الموردين'}
+                {tab === 'purchases' && '📋 المشتريات'}
+                {tab === 'requests' && '📝 طلبات المواد'}
+                {tab === 'transfers' && '🔄 التحويلات'}
+                {tab === 'reports' && '📊 التقارير المالية'}
+                {tab === 'logs' && '📜 سجل العمليات'}
+                {tab === 'ai' && '🤖 المساعد الذكي'}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '32px 24px' }}>
+        {activeTab === 'dashboard' && (
+          <div>
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(200px, 1fr))', gap: '24px', marginBottom: '32px' }}>
+              <StatCard icon="🏗️" label="المشاريع" value={projects.length} color="#667eea" darkMode={darkMode} />
+              <StatCard icon="📊" label="متوسط الإنجاز" value={`${avgProgress}%`} color="#10b981" darkMode={darkMode} />
+              <StatCard icon="💰" label="المتبقي" value={`${((totalBudget - totalSpent) / 1000000).toFixed(1)}M`} color="#f59e0b" darkMode={darkMode} />
+              <StatCard icon="📈" label="صافي الربح" value={`${(netProfit / 1000000).toFixed(1)}M`} color="#ef4444" darkMode={darkMode} />
+            </div>
+            <Card title="📊 نسب إنجاز المشاريع" darkMode={darkMode}>
+              {projects.map(p => (
+                <div key={p.id} style={{ marginBottom: '16px' }}>
+                  <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '4px' }}><span>{p.name}</span><span>{p.progress}%</span></div>
+                  <div style={{ height: '8px', background: '#e2e8f0', borderRadius: '10px', overflow: 'hidden' }}><div style={{ width: `${p.progress}%`, height: '100%', background: 'linear-gradient(90deg, #667eea, #764ba2)', borderRadius: '10px' }}></div></div>
+                </div>
+              ))}
+            </Card>
+          </div>
+        )}
+        {activeTab === 'projects' && <ProjectsList projects={projects} onAddProject={addProject} onDeleteProject={()=>{}} onAddExpense={()=>{}} darkMode={darkMode} />}
+        {activeTab === 'expenses' && <ExpensesList materialExpenses={materialExpenses} laborExpenses={laborExpenses} equipmentExpenses={equipmentExpenses} materials={materials} workers={workers} equipment={equipment} projects={projects} onAddExpense={()=>{}} darkMode={darkMode} />}
+        {activeTab === 'workers' && <WorkersList workers={workers} projects={projects} onAddWorker={addWorker} onDeleteWorker={deleteWorker} darkMode={darkMode} />}
+        {activeTab === 'equipment' && <EquipmentList equipment={equipment} projects={projects} onAddEquipment={addEquipment} onDeleteEquipment={deleteEquipment} darkMode={darkMode} />}
+        {activeTab === 'materials' && <ConstructionMaterialsList materials={materials} onAddMaterial={addMaterial} darkMode={darkMode} />}
+        {activeTab === 'suppliers' && <SuppliersList suppliers={suppliers} onAddSupplier={addSupplier} onDeleteSupplier={deleteSupplier} darkMode={darkMode} />}
+        {activeTab === 'purchases' && <PurchaseOrdersList purchaseOrders={purchaseOrders} suppliers={suppliers} materials={materials} onAddOrder={()=>{}} onReceiveOrder={()=>{}} darkMode={darkMode} />}
+        {activeTab === 'requests' && <MaterialRequestsList requests={materialRequests} projects={projects} materials={materials} onAddRequest={()=>{}} onApproveRequest={()=>{}} onRejectRequest={()=>{}} darkMode={darkMode} />}
+        {activeTab === 'transfers' && <TransfersList transfers={transfers} materials={materials} projects={projects} onAddTransfer={()=>{}} darkMode={darkMode} />}
+        {activeTab === 'reports' && <FinancialReports projects={projects} materialExpenses={materialExpenses} laborExpenses={laborExpenses} equipmentExpenses={equipmentExpenses} otherExpenses={[]} darkMode={darkMode} />}
+        {activeTab === 'logs' && <ActivityLogs logs={activityLog} darkMode={darkMode} />}
+        {activeTab === 'ai' && <AIAssistant system="construction" darkMode={darkMode} />}
+      </div>
+    </div>
+  )
+}
+
+// ============================================
+// MANUFACTURING SYSTEM
+// ============================================
+function ManufacturingSystem({ darkMode, onLogout }) {
+  const [activeTab, setActiveTab] = useState('dashboard')
+  const [loading, setLoading] = useState(true)
+  const [rawMaterials, setRawMaterials] = useState([])
+  const [products, setProducts] = useState([])
+  const [productionSteps, setProductionSteps] = useState([])
+  const [workOrders, setWorkOrders] = useState([])
+  const [manufacturingSuppliers, setManufacturingSuppliers] = useState([])
+  const [manufacturingPurchases, setManufacturingPurchases] = useState([])
+
+  const fetchRawMaterials = async () => {
+    try { const res = await fetch('/api/raw-materials'); const data = await res.json(); setRawMaterials(Array.isArray(data) ? data : []); } catch (err) { setRawMaterials([]); }
+  }
+  const fetchProducts = async () => {
+    try { const res = await fetch('/api/products'); const data = await res.json(); setProducts(Array.isArray(data) ? data : []); } catch (err) { setProducts([]); }
+  }
+  const fetchProductionSteps = async () => {
+    try { const res = await fetch('/api/production-steps'); const data = await res.json(); setProductionSteps(Array.isArray(data) ? data : []); } catch (err) { setProductionSteps([]); }
+  }
+  const fetchWorkOrders = async () => {
+    try { const res = await fetch('/api/work-orders'); const data = await res.json(); setWorkOrders(Array.isArray(data) ? data : []); } catch (err) { setWorkOrders([]); }
+  }
+  const fetchManufacturingSuppliers = async () => {
+    try { const res = await fetch('/api/mfg-suppliers'); const data = await res.json(); setManufacturingSuppliers(Array.isArray(data) ? data : []); } catch (err) { setManufacturingSuppliers([]); }
+  }
+  const fetchManufacturingPurchases = async () => {
+    try { const res = await fetch('/api/mfg-purchases'); const data = await res.json(); setManufacturingPurchases(Array.isArray(data) ? data : []); } catch (err) { setManufacturingPurchases([]); }
+  }
+
+  useEffect(() => {
+    Promise.all([fetchRawMaterials(), fetchProducts(), fetchProductionSteps(), fetchWorkOrders(), fetchManufacturingSuppliers(), fetchManufacturingPurchases()]).finally(() => setLoading(false));
+  }, [])
+
+  const addRawMaterial = async (material) => { const res = await fetch('/api/raw-materials', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(material) }); if (res.ok) fetchRawMaterials(); }
+  const addProduct = async (product) => { const res = await fetch('/api/products', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...product, bom: [], labor: [] }) }); if (res.ok) fetchProducts(); }
+  const addProductionStep = async (step) => { const res = await fetch('/api/production-steps', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(step) }); if (res.ok) fetchProductionSteps(); }
+  const deleteProductionStep = async (id) => { await fetch(`/api/production-steps?id=${id}`, { method: 'DELETE' }); fetchProductionSteps(); }
+  
+  const addBOMItem = async (productId, bomItem) => {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    const updatedBOM = [...(product.bom || []), { materialId: parseInt(bomItem.materialId), quantity: parseFloat(bomItem.quantity) }];
+    const res = await fetch('/api/products', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: productId, bom: updatedBOM }) });
+    if (res.ok) fetchProducts();
+  }
+  const deleteBOMItem = async (productId, materialId) => {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    const updatedBOM = product.bom.filter(item => item.materialId !== materialId);
+    const res = await fetch('/api/products', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: productId, bom: updatedBOM }) });
+    if (res.ok) fetchProducts();
+  }
+  const addLaborItem = async (productId, laborItem) => {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    const updatedLabor = [...(product.labor || []), { workerType: laborItem.workerType, hoursPerUnit: parseFloat(laborItem.hoursPerUnit), hourlyRate: parseFloat(laborItem.hourlyRate), notes: laborItem.notes || '' }];
+    const res = await fetch('/api/products', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: productId, labor: updatedLabor }) });
+    if (res.ok) fetchProducts();
+  }
+  const deleteLaborItem = async (productId, index) => {
+    const product = products.find(p => p.id === productId);
+    if (!product) return;
+    const updatedLabor = product.labor.filter((_, i) => i !== index);
+    const res = await fetch('/api/products', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: productId, labor: updatedLabor }) });
+    if (res.ok) fetchProducts();
+  }
+  const updateProduct = async (productId, data) => { const res = await fetch('/api/products', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: productId, ...data }) }); if (res.ok) fetchProducts(); }
+  
+  const addWorkOrder = async (order) => {
+    const product = products.find(p => p.id === parseInt(order.productId));
+    if (!product) return;
+    const res = await fetch('/api/work-orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ productId: parseInt(order.productId), productName: product.name, quantity: parseFloat(order.quantity) }) });
+    if (res.ok) { fetchWorkOrders(); fetchRawMaterials(); }
+  }
+  const startProduction = async (id) => { await fetch(`/api/work-orders?id=${id}&action=start`, { method: 'PUT' }); fetchWorkOrders(); }
+  const completeProduction = async (id) => { await fetch(`/api/work-orders?id=${id}&action=complete`, { method: 'PUT' }); fetchWorkOrders(); }
+  
+  const addManufacturingSupplier = async (supplier) => { const res = await fetch('/api/mfg-suppliers', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(supplier) }); if (res.ok) fetchManufacturingSuppliers(); }
+  const deleteManufacturingSupplier = async (id) => { await fetch(`/api/mfg-suppliers?id=${id}`, { method: 'DELETE' }); fetchManufacturingSuppliers(); }
+  const addManufacturingPurchase = async (purchase) => { const res = await fetch('/api/mfg-purchases', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(purchase) }); if (res.ok) { fetchManufacturingPurchases(); fetchRawMaterials(); } }
+  const receiveManufacturingPurchase = async (id) => { await fetch(`/api/mfg-purchases?id=${id}`, { method: 'PUT' }); fetchManufacturingPurchases(); fetchRawMaterials(); }
+
+  const totalStockValue = rawMaterials.reduce((s, m) => s + (m.stock * m.cost), 0)
+  const pendingWorkOrders = workOrders.filter(o => o.status !== 'completed').length
+
+  if (loading) return <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh' }}>جاري التحميل...</div>
+
+  return (
+    <div style={{ minHeight: '100vh', background: darkMode ? '#0a0a0a' : '#f5f7fa' }}>
+      <div style={{ background: darkMode ? '#1a1a2e' : 'white', boxShadow: '0 4px 20px rgba(0,0,0,0.1)', position: 'sticky', top: 0, zIndex: 100 }}>
+        <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '16px 24px', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+            <div style={{ width: '45px', height: '45px', borderRadius: '16px', background: 'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>🏭</div>
+            <div><h1 style={{ fontSize: '20px', fontWeight: 'bold' }}>نظام إدارة التصنيع</h1></div>
+          </div>
+          <button onClick={onLogout} style={{ background: 'linear-gradient(135deg, #ef4444 0%, #dc2626 100%)', color: 'white', border: 'none', padding: '8px 20px', borderRadius: '40px', cursor: 'pointer' }}>🚪 خروج</button>
+        </div>
+        <div style={{ borderTop: '1px solid #e2e8f0', padding: '12px 24px', overflowX: 'auto' }}>
+          <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+            {['dashboard', 'materials', 'suppliers', 'purchases', 'products', 'steps', 'production', 'financial', 'ai'].map(tab => (
+              <button key={tab} onClick={() => setActiveTab(tab)} style={{
+                padding: '10px 20px', borderRadius: '40px', cursor: 'pointer', fontWeight: '500',
+                background: activeTab === tab ? (darkMode ? '#2d2d4a' : '#f093fb') : 'transparent',
+                color: activeTab === tab ? 'white' : (darkMode ? '#aaa' : '#666')
+              }}>
+                {tab === 'dashboard' && '📊 الرئيسية'}
+                {tab === 'materials' && '🧱 المواد الخام'}
+                {tab === 'suppliers' && '🏭 الموردين'}
+                {tab === 'purchases' && '📦 المشتريات'}
+                {tab === 'products' && '📦 المنتجات'}
+                {tab === 'steps' && '⚙️ مراحل الإنتاج'}
+                {tab === 'production' && '📝 التصنيع'}
+                {tab === 'financial' && '💰 التقارير المالية'}
+                {tab === 'ai' && '🤖 المساعد الذكي'}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div style={{ maxWidth: '1400px', margin: '0 auto', padding: '32px 24px' }}>
+        {activeTab === 'dashboard' && (
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', gap: '24px' }}>
+            <StatCard icon="🧱" label="المواد الخام" value={rawMaterials.length} color="#f093fb" darkMode={darkMode} />
+            <StatCard icon="📦" label="المنتجات" value={products.length} color="#f093fb" darkMode={darkMode} />
+            <StatCard icon="💰" label="قيمة المخزون" value={`${(totalStockValue / 1000000).toFixed(2)}M`} color="#f093fb" darkMode={darkMode} />
+            <StatCard icon="📝" label="أوامر معلقة" value={pendingWorkOrders} color="#f59e0b" darkMode={darkMode} />
+          </div>
+        )}
+        {activeTab === 'materials' && <RawMaterialsList materials={rawMaterials} onAddMaterial={addRawMaterial} darkMode={darkMode} />}
+        {activeTab === 'suppliers' && (
+          <div>
+            <div style={{ marginBottom: '24px' }}><Button onClick={async () => { const name = prompt('اسم المورد:'); if (name) await addManufacturingSupplier({ name, contact: '', phone: '', address: '' }); }}>🏭 إضافة مورد</Button></div>
+            <Card darkMode={darkMode}><table style={{ width: '100%' }}><thead><tr><th>المورد</th><th>الهاتف</th><th></th></tr></thead><tbody>{manufacturingSuppliers.map(s => (<tr key={s.id}><td>{s.name}</td><td>{s.phone || '-'}</td><td><button onClick={() => deleteManufacturingSupplier(s.id)} style={{ color: 'red' }}>🗑️</button></td></tr>))}</tbody></table></Card>
+          </div>
+        )}
+        {activeTab === 'purchases' && (
+          <div>
+            <div style={{ marginBottom: '24px' }}><Button onClick={async () => { /* Modal would go here */ alert('نافذة إضافة أمر شراء قيد التطوير'); }}>📦 أمر شراء</Button></div>
+            <Card darkMode={darkMode}><table style={{ width: '100%' }}><thead><tr><th>التاريخ</th><th>المادة</th><th>الكمية</th><th>الحالة</th></tr></thead><tbody>{manufacturingPurchases.map(p => (<tr key={p.id}><td>{p.date}</td><td>{rawMaterials.find(m => m.id === p.material_id)?.name}</td><td>{p.quantity}</td><td>{p.status === 'pending' ? '⏳ معلق' : '✅ تم'}</td></tr>))}</tbody></td></Card>
+          </div>
+        )}
+        {activeTab === 'products' && <ManufacturingProductsList products={products} materials={rawMaterials} onAddProduct={addProduct} onAddBOMItem={addBOMItem} onDeleteBOMItem={deleteBOMItem} onAddLabor={addLaborItem} onDeleteLabor={deleteLaborItem} onUpdateProduct={updateProduct} darkMode={darkMode} />}
+        {activeTab === 'steps' && <ProductionStepsList steps={productionSteps} onAddStep={addProductionStep} onDeleteStep={deleteProductionStep} darkMode={darkMode} />}
+        {activeTab === 'production' && <WorkOrdersList workOrders={workOrders} products={products} onAddWorkOrder={addWorkOrder} onStartProduction={startProduction} onCompleteProduction={completeProduction} darkMode={darkMode} />}
+        {activeTab === 'financial' && <ManufacturingFinancialReports darkMode={darkMode} />}
+        {activeTab === 'ai' && <AIAssistant system="manufacturing" darkMode={darkMode} />}
+      </div>
+    </div>
+  )
+}

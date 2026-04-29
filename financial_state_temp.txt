@@ -1,0 +1,27 @@
+﻿// أضف هذه الحسابات المالية داخل ConstructionApp (بعد الـ State الموجود)
+
+// حسابات مالية
+const totalBudget = projects.reduce((s, p) => s + (p.budget || 0), 0)
+const totalExpensesAmount = expenses.reduce((s, e) => s + (e.amount || 0), 0)
+const totalRevenue = projects.reduce((s, p) => s + (p.revenue || 0), 0)
+const remaining = totalBudget - totalExpensesAmount
+const totalMaterialsCost = expenses.filter(e => e.type === 'material').reduce((s, e) => s + (e.amount || 0), 0)
+const totalLaborCost = expenses.filter(e => e.type === 'labor').reduce((s, e) => s + (e.amount || 0), 0)
+const totalEquipmentCost = expenses.filter(e => e.type === 'equipment').reduce((s, e) => s + (e.amount || 0), 0)
+const totalOtherCost = expenses.filter(e => e.type === 'other').reduce((s, e) => s + (e.amount || 0), 0)
+const totalStockValue = stock.reduce((s, st) => s + ((st.quantity || 0) * (materials.find(m => m.id === st.material_id)?.price || 0)), 0)
+
+// أرباح المشاريع
+const projectProfits = projects.map(p => {
+  const projectExpenses = expenses.filter(e => e.projectId === p.id).reduce((s, e) => s + (e.amount || 0), 0)
+  const profit = (p.budget || 0) - projectExpenses
+  return { ...p, expenses: projectExpenses, profit }
+})
+
+// إحصائيات المصروفات
+const expensesByType = {
+  material: expenses.filter(e => e.type === 'material').reduce((s, e) => s + (e.amount || 0), 0),
+  labor: expenses.filter(e => e.type === 'labor').reduce((s, e) => s + (e.amount || 0), 0),
+  equipment: expenses.filter(e => e.type === 'equipment').reduce((s, e) => s + (e.amount || 0), 0),
+  other: expenses.filter(e => e.type === 'other').reduce((s, e) => s + (e.amount || 0), 0)
+}

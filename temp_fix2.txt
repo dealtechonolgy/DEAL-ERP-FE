@@ -1,0 +1,19 @@
+﻿// استبدل دالة fetchData في ConstructionApp بهذه النسخة
+const fetchData = async () => {
+  try {
+    const [p, w, m] = await Promise.all([
+      fetch('/api/projects').then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch('/api/workers').then(r => r.ok ? r.json() : []).catch(() => []),
+      fetch('/api/materials').then(r => r.ok ? r.json() : []).catch(() => [])
+    ])
+    setProjects(Array.isArray(p) ? p : [])
+    setWorkers(Array.isArray(w) ? w : [])
+    setMaterials(Array.isArray(m) ? m : [])
+  } catch(e) { 
+    console.error('Fetch error:', e)
+    setProjects([])
+    setWorkers([])
+    setMaterials([])
+  }
+  setLoading(false)
+}
